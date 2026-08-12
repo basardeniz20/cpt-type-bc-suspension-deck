@@ -1,0 +1,285 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>CPT — Type B/C suspension (DEU + GBR)</title>
+  <style>
+    :root {
+      --bg: #0f1419; --surface: #1a222c; --text: #f0f2f5; --muted: #9aa5b1;
+      --accent: #3d9a7a; --warn: #d4a017; --danger: #c45c5c; --line: #2a3540;
+      --font: "Segoe UI", system-ui, sans-serif; --display: Georgia, serif;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body { height: 100%; background: var(--bg); color: var(--text); font-family: var(--font); overflow: hidden; }
+    .deck { height: 100%; }
+    .slide {
+      display: none; height: 100%; flex-direction: column; justify-content: center;
+      padding: clamp(1.5rem, 4vw, 3rem) clamp(1.5rem, 5vw, 4rem) 3.5rem;
+      max-width: 980px; margin: 0 auto; overflow-y: auto;
+    }
+    .slide.active { display: flex; }
+    .eyebrow { font-size: .7rem; letter-spacing: .12em; text-transform: uppercase; color: var(--accent); margin-bottom: .75rem; font-weight: 600; }
+    h1, h2 { font-family: var(--display); font-weight: 500; line-height: 1.2; margin-bottom: 1rem; }
+    h1 { font-size: clamp(1.8rem, 4vw, 2.8rem); }
+    h2 { font-size: clamp(1.35rem, 2.8vw, 2rem); }
+    .lead { font-size: 1.1rem; color: var(--muted); line-height: 1.45; max-width: 38rem; }
+    .lead strong, li strong, td strong { color: var(--text); }
+    ul { list-style: none; }
+    ul > li, ol > li { font-size: 1rem; line-height: 1.4; padding: .35rem 0; color: var(--muted); max-width: 44rem; }
+    ul > li { padding-left: 1rem; position: relative; }
+    ul > li::before { content: ""; position: absolute; left: 0; top: .85rem; width: .35rem; height: .35rem; border-radius: 50%; background: var(--accent); }
+    ol { padding-left: 1.2rem; color: var(--muted); }
+    .ref { margin-top: 1.2rem; padding-top: .7rem; border-top: 1px solid var(--line); font-size: .75rem; color: var(--muted); }
+    .ref a { color: var(--accent); text-decoration: none; }
+    .grid { display: grid; grid-template-columns: 1fr 1fr; gap: .75rem; margin-top: 1rem; }
+    @media (max-width: 700px) { .grid { grid-template-columns: 1fr; } }
+    .card { background: var(--surface); border: 1px solid var(--line); border-radius: 8px; padding: .9rem 1rem; }
+    .card .num { font-size: .65rem; letter-spacing: .1em; text-transform: uppercase; color: var(--accent); margin-bottom: .3rem; font-weight: 600; }
+    .card h3 { font-size: .95rem; margin-bottom: .3rem; }
+    .card p { font-size: .85rem; color: var(--muted); line-height: 1.35; }
+    table { width: 100%; border-collapse: collapse; margin-top: .5rem; font-size: .85rem; }
+    th, td { text-align: left; padding: .45rem .55rem; border-bottom: 1px solid var(--line); vertical-align: top; }
+    th { color: var(--muted); font-weight: 500; font-size: .7rem; text-transform: uppercase; letter-spacing: .04em; }
+    td strong { color: var(--accent); }
+    .callout { background: var(--surface); border-left: 3px solid var(--warn); padding: .75rem 1rem; margin-top: .9rem; font-size: .95rem; color: var(--muted); max-width: 40rem; }
+    .callout.danger { border-left-color: var(--danger); }
+    .callout.ok { border-left-color: var(--accent); }
+    .callout strong { color: var(--text); }
+    .footer-bar {
+      position: fixed; bottom: 0; left: 0; right: 0; display: flex; align-items: center; justify-content: space-between;
+      padding: .6rem 1.2rem; background: linear-gradient(transparent, var(--bg) 40%); font-size: .7rem; color: var(--muted); z-index: 10;
+    }
+    .progress { display: flex; gap: .28rem; }
+    .dot { width: 6px; height: 6px; border-radius: 50%; background: var(--line); }
+    .dot.on { background: var(--accent); }
+    kbd { border: 1px solid var(--line); border-radius: 3px; padding: 0 .25rem; font-size: .65rem; font-family: inherit; }
+    #gate {
+      position: fixed; inset: 0; z-index: 100; display: flex; align-items: center; justify-content: center;
+      background: var(--bg); padding: 1.5rem;
+    }
+    #gate.hidden { display: none; }
+    .gate-box { width: min(22rem, 100%); }
+    .gate-box h1 { font-size: 1.5rem; margin-bottom: .5rem; }
+    .gate-box p { color: var(--muted); font-size: .95rem; margin-bottom: 1rem; }
+    .gate-box input {
+      width: 100%; padding: .7rem .85rem; border-radius: 6px; border: 1px solid var(--line);
+      background: var(--surface); color: var(--text); font-size: 1rem; outline: none;
+    }
+    .gate-box input:focus { border-color: var(--accent); }
+    .gate-box button {
+      margin-top: .75rem; width: 100%; padding: .7rem; border: 0; border-radius: 6px;
+      background: var(--accent); color: #0f1419; font-weight: 600; font-size: .95rem; cursor: pointer;
+    }
+    .gate-err { color: var(--danger); font-size: .85rem; margin-top: .55rem; min-height: 1.2em; }
+    body.locked .deck, body.locked .footer-bar { visibility: hidden; }
+  </style>
+</head>
+<body class="locked">
+  <div id="gate">
+    <div class="gate-box">
+      <p class="eyebrow">CPT discovery</p>
+      <h1>Enter password</h1>
+      <p>This deck is password-protected.</p>
+      <form id="gate-form">
+        <input id="gate-pass" type="password" autocomplete="current-password" placeholder="Password" autofocus />
+        <button type="submit">Open deck</button>
+        <p class="gate-err" id="gate-err"></p>
+      </form>
+    </div>
+  </div>
+
+  <div class="deck" id="deck">
+
+    <section class="slide active">
+      <p class="eyebrow">CPT discovery · Draft</p>
+      <h1>Type B / C suspension for DEU and GBR</h1>
+      <p class="lead">Proportionate payment holds on transaction accounts — without locking customers out of login.</p>
+      <p class="lead" style="margin-top:.8rem">Markets: <strong>DEU · GBR</strong> · Source: <strong>PI-345</strong></p>
+      <p class="ref"><a href="https://raisin-jira.atlassian.net/wiki/spaces/SQUADX/pages/5849088231" target="_blank">Full discovery</a></p>
+    </section>
+
+    <section class="slide">
+      <p class="eyebrow">1 · Problem & today</p>
+      <h2>Payment hold — not a limit hack</h2>
+      <ul>
+        <li>CS / AML need to block <strong>payouts</strong> (sometimes pay-ins)</li>
+        <li>Today’s debit-lock workaround: set <strong>withdrawal limit to 0</strong></li>
+        <li>CAP has Suspend A–E + pink Suspended alert; only <strong>Type E</strong> works</li>
+        <li>A–D marked <strong>not working</strong> — <strong>TAMS</strong> doesn’t enforce B/C yet</li>
+      </ul>
+      <div class="callout danger">Withdrawal limit = 0 is the workaround today — not a real Type B / C suspension in TAMS.</div>
+    </section>
+
+    <section class="slide">
+      <p class="eyebrow">2 · Scope</p>
+      <h2>Make Type B and Type C real</h2>
+      <p class="lead">DEU + GBR, enforced <strong>per transaction account</strong>. Quiet for the customer.</p>
+      <div class="grid">
+        <div class="card"><div class="num">Type B</div><h3>Debit Lock</h3><p>Block <strong>payouts</strong><br />Allow <strong>pay-ins</strong></p></div>
+        <div class="card"><div class="num">Type C</div><h3>Full Pay Lock</h3><p>Block <strong>payouts</strong><br />Block <strong>pay-ins</strong></p></div>
+      </div>
+    </section>
+
+    <section class="slide">
+      <p class="eyebrow">3 · Decisions</p>
+      <h2>Locked in</h2>
+      <table>
+        <thead><tr><th>Topic</th><th>Decision</th></tr></thead>
+        <tbody>
+          <tr><td>Scope</td><td><strong>B + C only</strong> (A/D/E later)</td></tr>
+          <tr><td>Granularity</td><td><strong>Per TA</strong> both markets; GBR TA+ISA usually both</td></tr>
+          <tr><td>CAP TA</td><td>Pink <strong>Suspended</strong> alert (Customer Details pattern)</td></tr>
+          <tr><td>Customer</td><td><strong>Contact Center only</strong> — no freeze/lock/suspended</td></tr>
+          <tr><td>GBR B / C</td><td><strong>TAMS-only</strong> / may ClearBank full-suspend</td></tr>
+          <tr><td>Pay-in bounce</td><td>Bounce ref-account; <strong>never</strong> bounce DtB</td></tr>
+        </tbody>
+      </table>
+    </section>
+
+    <section class="slide">
+      <p class="eyebrow">4 · Behaviour</p>
+      <h2>B / C · agent · customer</h2>
+      <table>
+        <thead><tr><th>Type</th><th>Payouts</th><th>Pay-ins</th><th>Customer</th><th>Agent</th></tr></thead>
+        <tbody>
+          <tr><td><strong>B</strong></td><td>Blocked</td><td>Allowed</td><td>Contact Center</td><td>Pink alert + B</td></tr>
+          <tr><td><strong>C</strong></td><td>Blocked</td><td>Blocked</td><td>Contact Center</td><td>Pink alert + C</td></tr>
+        </tbody>
+      </table>
+      <ul style="margin-top:.9rem">
+        <li>CAP Suspend → Type B/C → per TA (GBR usually both)</li>
+        <li>State may stay ACTIVE — agents trust the <strong>Suspended</strong> alert</li>
+        <li>Payout under B/C → contact support only (anti tip-off)</li>
+      </ul>
+    </section>
+
+    <section class="slide">
+      <p class="eyebrow">5 · Markets & bounce</p>
+      <h2>GBR vs DEU · Type C bounce</h2>
+      <table>
+        <thead><tr><th>Market</th><th>Type B</th><th>Type C</th></tr></thead>
+        <tbody>
+          <tr><td><strong>GBR</strong></td><td>TAMS only</td><td>May ClearBank full-suspend</td></tr>
+          <tr><td><strong>DEU</strong></td><td>TAMS via CAS (before bank webhook)</td><td>Same TAMS blocks; bank later</td></tr>
+        </tbody>
+      </table>
+      <ul style="margin-top:.8rem">
+        <li><strong>Bounce</strong> ref-account pay-ins immediately · don’t park · <strong>keep DtB</strong></li>
+      </ul>
+      <div class="callout">ClearBank only offers full suspend or close — Type B stays <strong>TAMS-only</strong> in GBR.</div>
+    </section>
+
+    <section class="slide">
+      <p class="eyebrow">6 · Dual codes (Tobias RFC)</p>
+      <h2>Two suspension sources, one account</h2>
+      <p class="lead">Today TAMS collapses CAS and bank/CAP holds into one <strong>SUSPENDED</strong> flag — lifting one can wrongly clear the other.</p>
+      <table>
+        <thead><tr><th>Code</th><th>Set by</th><th>Scope</th></tr></thead>
+        <tbody>
+          <tr><td><strong>accountSuspensionCode</strong></td><td>Bank / CAP account suspend</td><td>That one TA</td></tr>
+          <tr><td><strong>customerSuspensionCode</strong></td><td>CAS customer event</td><td>Customer’s TAs</td></tr>
+        </tbody>
+      </table>
+      <ul style="margin-top:.85rem">
+        <li><strong>SUSPENDED</strong> if either code is set · <strong>ACTIVE</strong> only when both cleared</li>
+        <li>Lift one source → clear <strong>only that</strong> code</li>
+        <li>Pay-in / payout rules from an <strong>eligibility table</strong> keyed by those codes (B/C live here)</li>
+      </ul>
+      <div class="callout ok">We adopt this model so Type B/C don’t fight bank-side or CAP account holds.</div>
+      <p class="ref"><a href="https://raisin-jira.atlassian.net/wiki/spaces/SQUADX/pages/5751341172" target="_blank">Tobias RFC →</a></p>
+    </section>
+
+    <section class="slide">
+      <p class="eyebrow">7 · Delivery</p>
+      <h2>P0 jobs · launch order</h2>
+      <ol>
+        <li>Enforce B/C in TAMS (DEU + GBR routing)</li>
+        <li>Dual-code precedence (previous slide)</li>
+        <li>Bounce rules · CAP TA alert · Contact Center copy</li>
+      </ol>
+      <div class="callout" style="margin-top:.9rem"><strong>Later:</strong> Raisin Bank webhook · Types A/D/E</div>
+      <p class="lead" style="margin-top:1rem;font-size:.95rem">Success: B/C correct, bounce rules hold, TA alert visible, zero tip-off wording, GBR B pay-ins still open at ClearBank.</p>
+    </section>
+
+    <section class="slide">
+      <p class="eyebrow">8 · Open & out</p>
+      <h2>Still open · not in this slice</h2>
+      <ol>
+        <li>Contact Center copy / Contentstack key</li>
+        <li>Confirm CAP reuses Customer Details alert on TA</li>
+        <li>GBR TA+ISA: default one or pick each?</li>
+        <li><strong>Instrumentation</strong> — what events we log/measure (apply B/C, block payout, bounce pay-in)</li>
+      </ol>
+      <ul style="margin-top:.9rem">
+        <li>Out: A/D/E enforcement, reason catalogue, bank webhook, tip-off copy, Suspend modal redesign</li>
+      </ul>
+    </section>
+
+    <section class="slide">
+      <p class="eyebrow">Close</p>
+      <h1>Make Type B and Type C real</h1>
+      <p class="lead">Proportionate holds. Per TA. Anti tip-off.<br />CAP already has the action — <strong>TAMS must enforce it</strong>.</p>
+      <p class="ref"><a href="https://raisin-jira.atlassian.net/wiki/spaces/SQUADX/pages/5849088231" target="_blank">Full discovery →</a></p>
+    </section>
+
+  </div>
+
+  <div class="footer-bar">
+    <span>CPT · Type B/C suspension</span>
+    <div class="progress" id="dots"></div>
+    <span><kbd>←</kbd> <kbd>→</kbd> · <kbd>F</kbd></span>
+  </div>
+
+  <script>
+    (function () {
+      const PASS = 'sipiti';
+      const KEY = 'cpt-bc-deck-unlocked';
+      const gate = document.getElementById('gate');
+      const err = document.getElementById('gate-err');
+      function unlock() {
+        sessionStorage.setItem(KEY, '1');
+        gate.classList.add('hidden');
+        document.body.classList.remove('locked');
+      }
+      if (sessionStorage.getItem(KEY) === '1') unlock();
+      document.getElementById('gate-form').addEventListener('submit', (e) => {
+        e.preventDefault();
+        const v = document.getElementById('gate-pass').value;
+        if (v === PASS) unlock();
+        else { err.textContent = 'Wrong password'; document.getElementById('gate-pass').select(); }
+      });
+    })();
+
+    const slides = [...document.querySelectorAll('.slide')];
+    const dots = document.getElementById('dots');
+    let i = 0;
+    slides.forEach((_, n) => {
+      const d = document.createElement('div');
+      d.className = 'dot' + (n === 0 ? ' on' : '');
+      dots.appendChild(d);
+    });
+    function go(n) {
+      i = (n + slides.length) % slides.length;
+      slides.forEach((s, j) => s.classList.toggle('active', j === i));
+      [...dots.children].forEach((d, j) => d.classList.toggle('on', j === i));
+    }
+    document.addEventListener('keydown', (e) => {
+      if (document.body.classList.contains('locked')) return;
+      if (['ArrowRight', ' ', 'PageDown'].includes(e.key)) { e.preventDefault(); go(i + 1); }
+      if (['ArrowLeft', 'PageUp'].includes(e.key)) { e.preventDefault(); go(i - 1); }
+      if (e.key === 'Home') go(0);
+      if (e.key === 'End') go(slides.length - 1);
+      if (e.key === 'f' || e.key === 'F') {
+        if (!document.fullscreenElement) document.documentElement.requestFullscreen();
+        else document.exitFullscreen();
+      }
+    });
+    document.getElementById('deck').addEventListener('click', (e) => {
+      if (document.body.classList.contains('locked')) return;
+      if (e.target.closest('a')) return;
+      go(i + 1);
+    });
+  </script>
+</body>
+</html>
