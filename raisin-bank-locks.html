@@ -1,0 +1,430 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>CPT — Raisin Bank locks vs CAP suspension (DEU)</title>
+  <style>
+    :root {
+      --bg: #0f1419; --surface: #1a222c; --text: #f0f2f5; --muted: #9aa5b1;
+      --accent: #3d9a7a; --warn: #d4a017; --danger: #c45c5c; --line: #2a3540;
+      --font: "Segoe UI", system-ui, sans-serif; --display: Georgia, serif;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      background: var(--bg); color: var(--text); font-family: var(--font);
+      line-height: 1.45; padding: clamp(1rem, 3vw, 2rem) clamp(1rem, 4vw, 2.5rem) 3rem;
+    }
+    .wrap { max-width: 920px; margin: 0 auto; }
+    .eyebrow { font-size: .7rem; letter-spacing: .12em; text-transform: uppercase; color: var(--accent); margin-bottom: .5rem; font-weight: 600; }
+    h1, h2, h3 { font-family: var(--display); font-weight: 500; line-height: 1.2; }
+    h1 { font-size: clamp(1.6rem, 3.5vw, 2.2rem); margin-bottom: .75rem; }
+    h2 { font-size: clamp(1.2rem, 2.5vw, 1.55rem); margin: 2rem 0 .75rem; }
+    h3 { font-size: .95rem; margin-bottom: .35rem; }
+    .lead { color: var(--muted); font-size: 1.05rem; max-width: 42rem; }
+    .lead.sm { font-size: .9rem; }
+    .tags { display: flex; flex-wrap: wrap; gap: .4rem; margin: 1rem 0; }
+    .tag { font-size: .68rem; padding: .2rem .55rem; border-radius: 4px; border: 1px solid var(--line); color: var(--muted); }
+    .tag.info { border-color: var(--accent); color: var(--accent); }
+    .tag.warn { border-color: var(--warn); color: var(--warn); }
+    .top-nav { margin-bottom: 1.25rem; font-size: .85rem; }
+    .top-nav a { color: var(--accent); text-decoration: none; }
+    .callout {
+      background: var(--surface); border-left: 3px solid var(--accent); padding: .75rem 1rem;
+      margin: 1rem 0; font-size: .92rem; color: var(--muted); max-width: 44rem;
+    }
+    .callout.warn { border-left-color: var(--warn); }
+    .callout strong { color: var(--text); }
+    .stats { display: flex; flex-wrap: wrap; gap: 1.25rem; margin: 1rem 0; font-size: .8rem; }
+    .stats dt { color: var(--muted); }
+    .stats dd { font-weight: 600; margin: 0; }
+    .tabs { display: flex; flex-wrap: wrap; gap: .35rem; margin: 1rem 0 .75rem; }
+    .tab {
+      font-size: .75rem; padding: .4rem .65rem; border-radius: 6px; border: 1px solid var(--line);
+      background: transparent; color: var(--muted); cursor: pointer; font-family: inherit;
+    }
+    .tab:hover { border-color: var(--accent); color: var(--text); }
+    .tab.on { background: var(--surface); border-color: var(--accent); color: var(--text); }
+    .panel { display: none; }
+    .panel.on { display: block; }
+    .flow-box {
+      background: var(--surface); border: 1px solid var(--line); border-radius: 8px;
+      padding: 1rem 1.1rem; margin-top: .75rem;
+    }
+    .flow-step {
+      background: var(--bg); border: 1px solid var(--line); border-radius: 6px;
+      padding: .55rem .75rem; max-width: 22rem;
+    }
+    .flow-step .title { font-size: .82rem; font-weight: 600; }
+    .flow-step .sub { font-size: .72rem; color: var(--muted); margin-top: .15rem; }
+    .flow-arrow {
+      width: 2px; height: 1.25rem; background: var(--line); margin: .35rem 0 .35rem 1.1rem;
+      position: relative;
+    }
+    .flow-arrow::after {
+      content: ""; position: absolute; bottom: -2px; left: -4px;
+      border: 5px solid transparent; border-top-color: var(--line);
+    }
+    .flow-arrow:last-child { display: none; }
+    .flow-split { display: grid; grid-template-columns: 1fr 1fr; gap: .75rem; margin: .75rem 0; }
+    .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: .75rem; margin-top: .75rem; }
+    @media (max-width: 640px) { .flow-split, .grid2 { grid-template-columns: 1fr; } }
+    .card { background: var(--surface); border: 1px solid var(--line); border-radius: 8px; padding: .85rem 1rem; }
+    .card .label { font-size: .65rem; text-transform: uppercase; letter-spacing: .08em; color: var(--accent); font-weight: 600; }
+    .card p { font-size: .85rem; color: var(--muted); margin-top: .35rem; }
+    table { width: 100%; border-collapse: collapse; margin-top: .5rem; font-size: .82rem; }
+    th, td { text-align: left; padding: .5rem .55rem; border-bottom: 1px solid var(--line); vertical-align: top; }
+    th { color: var(--muted); font-weight: 500; font-size: .68rem; text-transform: uppercase; letter-spacing: .04em; }
+    tbody tr:nth-child(even) { background: rgba(26, 34, 44, .5); }
+    td strong { color: var(--accent); }
+    details {
+      background: var(--surface); border: 1px solid var(--line); border-radius: 8px;
+      padding: .65rem .9rem; margin-bottom: .5rem;
+    }
+    details[open] { padding-bottom: .85rem; }
+    summary { cursor: pointer; font-size: .88rem; font-weight: 500; list-style: none; display: flex; justify-content: space-between; gap: .5rem; }
+    summary::-webkit-details-marker { display: none; }
+    summary .risk { font-size: .72rem; color: var(--muted); font-weight: 400; text-align: right; max-width: 50%; }
+    .alt-body { display: grid; grid-template-columns: 1fr 1fr; gap: .75rem; margin-top: .65rem; font-size: .82rem; color: var(--muted); }
+    @media (max-width: 640px) { .alt-body { grid-template-columns: 1fr; } }
+    .alt-body strong { display: block; color: var(--text); font-size: .72rem; text-transform: uppercase; letter-spacing: .05em; margin-bottom: .2rem; margin-top: .35rem; }
+    .alt-body strong:first-child { margin-top: 0; }
+    ol.q { padding-left: 1.2rem; color: var(--muted); max-width: 44rem; }
+    ol.q li { padding: .35rem 0; font-size: .92rem; }
+    .ref { margin-top: 2rem; padding-top: 1rem; border-top: 1px solid var(--line); font-size: .75rem; color: var(--muted); }
+    .ref a { color: var(--accent); text-decoration: none; }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <p class="top-nav"><a href="index.html">← Type B/C deck</a></p>
+    <p class="eyebrow">CPT discovery · DEU</p>
+    <h1>Raisin Bank locks vs CAP suspension</h1>
+    <p class="lead">
+      Two independent sources on one transaction account. CAP Type B/C stays in BIPS;
+      the Raisin Bank account stays open when CS suspends in CAP. Bank debit and credit locks
+      are a separate path: Mambu → SBS → TAMS → (CAP visibility TBD).
+    </p>
+    <div class="tags">
+      <span class="tag info">CBT-7197 done (flags)</span>
+      <span class="tag warn">CPT-13278 / CPT-12626 New</span>
+      <span class="tag">CBT-2999 backlog</span>
+    </div>
+    <dl class="stats">
+      <div><dt>Bank on CAP B/C</dt><dd>Stays open</dd></div>
+      <div><dt>Second source</dt><dd>Mambu locks</dd></div>
+      <div><dt>RFC</dt><dd><a href="https://raisin-jira.atlassian.net/wiki/spaces/SQUADX/pages/5751341172" style="color:var(--accent)">Tobias dual-code</a></dd></div>
+    </dl>
+
+    <h2>Flow scenarios</h2>
+    <div class="tabs" role="tablist">
+      <button type="button" class="tab on" data-panel="panel-context">Baseline</button>
+      <button type="button" class="tab" data-panel="panel-cap-b">CAP Type B/C</button>
+      <button type="button" class="tab" data-panel="panel-bank-debit">Bank debit lock</button>
+      <button type="button" class="tab" data-panel="panel-bank-credit">Bank credit lock</button>
+      <button type="button" class="tab" data-panel="panel-bank-both">Debit + credit</button>
+      <button type="button" class="tab" data-panel="panel-coexist">CAP + bank</button>
+      <button type="button" class="tab" data-panel="panel-lift">Lift paths</button>
+    </div>
+
+    <div id="panel-context" class="panel flow-box on">
+      <div class="callout"><strong>Decided:</strong> A suspension raised in CAP does not close or suspend the Raisin Bank account. SBS leaves the bank account open. Open design work is the <strong>other direction</strong>: locks Raisin Bank sets in Mambu.</div>
+      <div class="flow-step"><div class="title">CAP Suspend</div><div class="sub">Type B or C + reason</div></div>
+      <div class="flow-arrow"></div>
+      <div class="flow-step"><div class="title">CAS</div><div class="sub">Customer suspension event</div></div>
+      <div class="flow-arrow"></div>
+      <div class="flow-step"><div class="title">TAMS</div><div class="sub">customerSuspensionCode</div></div>
+      <div class="flow-arrow"></div>
+      <div class="flow-step"><div class="title">B2C / ledger</div><div class="sub">Blocks per eligibility</div></div>
+      <div class="flow-arrow"></div>
+      <div class="flow-step"><div class="title">SBS</div><div class="sub">No bank suspend for B/C</div></div>
+      <div class="flow-arrow"></div>
+      <div class="flow-step"><div class="title">Raisin Bank / Mambu</div><div class="sub">Account stays open</div></div>
+    </div>
+
+    <div id="panel-cap-b" class="panel flow-box">
+      <div class="flow-step"><div class="title">CS agent</div><div class="sub">CAP Suspend</div></div>
+      <div class="flow-arrow"></div>
+      <div class="flow-step"><div class="title">CAP</div><div class="sub">Type B or C</div></div>
+      <div class="flow-arrow"></div>
+      <div class="flow-step"><div class="title">CAS</div><div class="sub">Contentstack type</div></div>
+      <div class="flow-arrow"></div>
+      <div class="flow-step"><div class="title">TAMS</div><div class="sub">All customer TAs</div></div>
+      <div class="flow-arrow"></div>
+      <div class="flow-step"><div class="title">Eligibility</div><div class="sub">B: out blocked, in open</div></div>
+      <div class="flow-arrow"></div>
+      <div class="flow-step"><div class="title">CAP TA page</div><div class="sub">Pink Suspended alert</div></div>
+    </div>
+
+    <div id="panel-bank-debit" class="panel flow-box">
+      <p class="lead sm">Debit lock in Mambu (maxWithdrawalAmount = 0): pay-ins still arrive; withdrawals, direct debits, and internal transfers stop.</p>
+      <div class="flow-split">
+        <div class="card"><div class="label">Likely today · Start lock</div><p>Raisin Bank ops set debit lock in Mambu. Mambu → SBS webhook → TAMS accountSuspensionCode (not a CAP action).</p></div>
+        <div class="card"><div class="label">To confirm · SBS as setter?</div><p>SBS is the inbound path on the notification. Whether ops ever call SBS to place a lock (vs Mambu only) is open with CBT.</p></div>
+      </div>
+      <div class="flow-step"><div class="title">Raisin Bank ops</div><div class="sub">Set lock in Mambu</div></div>
+      <div class="flow-arrow"></div>
+      <div class="flow-step"><div class="title">Mambu</div><div class="sub">Debit lock</div></div>
+      <div class="flow-arrow"></div>
+      <div class="flow-step"><div class="title">depositAccountUpdated</div><div class="sub">lockReason</div></div>
+      <div class="flow-arrow"></div>
+      <div class="flow-step"><div class="title">SBS webhook</div><div class="sub">RSB account path</div></div>
+      <div class="flow-arrow"></div>
+      <div class="flow-step"><div class="title">TAMS</div><div class="sub">accountSuspensionCode</div></div>
+      <div class="flow-arrow"></div>
+      <div class="flow-step"><div class="title">CAP?</div><div class="sub">Show bank lock — TBD</div></div>
+    </div>
+
+    <div id="panel-bank-credit" class="panel flow-box">
+      <div class="callout warn">Credit lock (blockIncomingPayments) is not on the CBT-7197 notification today. May depend on CBT-2999 API epic.</div>
+      <div class="flow-step"><div class="title">Bank ops</div><div class="sub">Credit lock in Mambu</div></div>
+      <div class="flow-arrow"></div>
+      <div class="flow-step"><div class="title">Mambu</div><div class="sub">blockIncomingPayments</div></div>
+      <div class="flow-arrow"></div>
+      <div class="flow-step"><div class="title">Notification?</div><div class="sub">Not on 7197</div></div>
+      <div class="flow-arrow"></div>
+      <div class="flow-step"><div class="title">TAMS</div><div class="sub">Separate account code?</div></div>
+      <div class="flow-arrow"></div>
+      <div class="flow-step"><div class="title">Eligibility row</div><div class="sub">Pay-in blocked</div></div>
+    </div>
+
+    <div id="panel-bank-both" class="panel flow-box">
+      <div class="grid2">
+        <div class="card"><h3>Option 1 — Two events</h3><p>Debit and credit locks each emit their own notification. TAMS holds two account-level codes or one combined code with richest eligibility.</p></div>
+        <div class="card"><h3>Option 2 — Single composite</h3><p>One accountSuspensionCode when both set; eligibility blocks both directions. Lifting one lock in Mambu must not clear the other.</p></div>
+      </div>
+      <div class="flow-step"><div class="title">Mambu</div><div class="sub">Debit + credit flags</div></div>
+      <div class="flow-arrow"></div>
+      <div class="flow-step"><div class="title">SBS</div><div class="sub">1 or 2 webhooks</div></div>
+      <div class="flow-arrow"></div>
+      <div class="flow-step"><div class="title">TAMS</div><div class="sub">Account code(s)</div></div>
+      <div class="flow-arrow"></div>
+      <div class="flow-step"><div class="title">Eligibility</div><div class="sub">AND customer + account</div></div>
+    </div>
+
+    <div id="panel-coexist" class="panel flow-box">
+      <div class="callout">Tobias dual-code model: <strong>customerSuspensionCode</strong> (CAP/CAS) and <strong>accountSuspensionCode</strong> (bank/SBS) are independent. Effective block = intersection of both lookups.</div>
+      <div class="flow-step"><div class="title">CAP Type B</div><div class="sub">customer code</div></div>
+      <div class="flow-step" style="margin-top:.5rem"><div class="title">Mambu debit lock</div><div class="sub">account code</div></div>
+      <div class="flow-arrow"></div>
+      <div class="flow-step"><div class="title">TAMS</div><div class="sub">Both codes set</div></div>
+      <div class="flow-arrow"></div>
+      <div class="flow-step"><div class="title">Payout</div><div class="sub">Blocked (both)</div></div>
+      <div class="flow-arrow"></div>
+      <div class="flow-step"><div class="title">Pay-in</div><div class="sub">Allowed if only B + debit</div></div>
+      <p class="lead sm" style="margin-top:.75rem"><strong>Wrong design:</strong> routing debit lock through generic account SUSPENDED that blocks pay-in — debit lock needs its own eligibility row (Type-B-like at bank only).</p>
+    </div>
+
+    <div id="panel-lift" class="panel flow-box">
+      <div class="grid2">
+        <div class="card"><div class="label">CAP</div><h3>Lift customer suspension</h3><p>Agent lifts in CAP → CAS lifted → TAMS clears customerSuspensionCode only. Bank debit lock remains if accountSuspensionCode still set.</p></div>
+        <div class="card"><div class="label">Mambu</div><h3>Lift bank lock</h3><p>Bank ops lift in Mambu → notification off → SBS → TAMS clears accountSuspensionCode only. CAP Type B/C remains if customerSuspensionCode still set.</p></div>
+        <div class="card"><h3>Risk</h3><p>Lifting one source must not clear the other (today's cross-source bug). Dual-code + per-function eligibility is the fix (Tobias RFC).</p></div>
+        <div class="card"><h3>Agent UX options</h3><p>A — Lift only where created (training). B — CAP shows both locks; separate lift actions. C — CAP lifts customer only; bank always in Mambu.</p></div>
+      </div>
+    </div>
+
+    <h2>Lock behaviour comparison</h2>
+    <div style="overflow-x:auto">
+      <table>
+        <thead>
+          <tr>
+            <th>Source</th>
+            <th>Pay-out</th>
+            <th>Pay-in</th>
+            <th>At Raisin Bank</th>
+            <th>CAP visibility</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><strong>CAP Type B (CAS)</strong></td>
+            <td>Blocked in TAMS</td>
+            <td>Allowed in TAMS</td>
+            <td>Stays open (SBS no suspend)</td>
+            <td>Suspended alert + type B</td>
+          </tr>
+          <tr>
+            <td><strong>CAP Type C (CAS)</strong></td>
+            <td>Blocked in TAMS</td>
+            <td>Blocked in TAMS (+ bounce rules)</td>
+            <td>Stays open unless SD adds bank step</td>
+            <td>Suspended alert + type C</td>
+          </tr>
+          <tr>
+            <td><strong>Raisin Bank debit lock</strong></td>
+            <td>Blocked at bank (maxWithdrawal = 0)</td>
+            <td>Allowed at bank</td>
+            <td>Locked for withdrawals / DD / internal transfer</td>
+            <td>Show bank lock in CAP? — TBD</td>
+          </tr>
+          <tr>
+            <td><strong>Raisin Bank credit lock</strong></td>
+            <td>Not the primary lever</td>
+            <td>Blocked at bank</td>
+            <td>Incoming payments blocked</td>
+            <td>Not on CBT-7197 notification today</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h2>Integration alternatives (CPT + CBT)</h2>
+    <details open>
+      <summary>A. Notification-only (debit) <span class="risk">Must not map debit to full SUSPENDED</span></summary>
+      <div class="alt-body">
+        <div>
+          <strong>Data path</strong>
+          Mambu → depositAccountUpdated → SBS webhook → TAMS accountSuspensionCode
+          <strong>CAP</strong>
+          CAP reads TAMS (TA screen / eligibility API)
+        </div>
+        <div>
+          <strong>Lift</strong>
+          Lift in Mambu only; TAMS clears account code via event
+          <strong>Main risk</strong>
+          Must not map debit lock to generic SUSPENDED that blocks pay-in
+        </div>
+      </div>
+    </details>
+    <details>
+      <summary>B. CAP mirror (display only) <span class="risk">Agent confusion</span></summary>
+      <div class="alt-body">
+        <div>
+          <strong>Data path</strong>
+          Same as A, plus CAP backend polls TAMS eligibility
+          <strong>CAP</strong>
+          Second banner: bank debit lock separate from customer suspension
+        </div>
+        <div>
+          <strong>Lift</strong>
+          Still Mambu or CAP depending which code is set
+          <strong>Main risk</strong>
+          Agents confuse customer suspension vs bank lock
+        </div>
+      </div>
+    </details>
+    <details>
+      <summary>C. CAS publishes bank lock <span class="risk">Circular dependency</span></summary>
+      <div class="alt-body">
+        <div>
+          <strong>Data path</strong>
+          SBS/TAMS → event → CAS → CAP customer/TA view
+          <strong>CAP</strong>
+          Single customer timeline; CAS not source of bank lock
+        </div>
+        <div>
+          <strong>Lift</strong>
+          Ownership of CAS events unclear
+          <strong>Main risk</strong>
+          Circular dependency if CAS also drives suspension
+        </div>
+      </div>
+    </details>
+    <details>
+      <summary>D. CBT-2999 API (future) <span class="risk">Epic backlog</span></summary>
+      <div class="alt-body">
+        <div>
+          <strong>Data path</strong>
+          Raisin sets/gets debit + credit lock via API; optional notification
+          <strong>CAP</strong>
+          CAP could trigger bank lock for selected reason codes
+        </div>
+        <div>
+          <strong>Lift</strong>
+          API lift from CAP or Mambu UI
+          <strong>Main risk</strong>
+          Epic still backlog; overlaps with notification work
+        </div>
+      </div>
+    </details>
+    <details open>
+      <summary>E. Separate eligibility rows <span class="risk">Wrong row blocks pay-in</span></summary>
+      <div class="alt-body">
+        <div>
+          <strong>Data path</strong>
+          Tobias RFC table: row per code (B, C, debit lock, credit lock)
+          <strong>CAP</strong>
+          Effective block = AND of customer + account lookups
+        </div>
+        <div>
+          <strong>Lift</strong>
+          Per-source lift clears one code only
+          <strong>Main risk</strong>
+          Wrong row blocks pay-in on debit lock
+        </div>
+      </div>
+    </details>
+    <details open>
+      <summary>F. TAMS → CAS read model → CAP <span class="risk">CAS must not own bank lock</span></summary>
+      <div class="alt-body">
+        <div>
+          <strong>Data path</strong>
+          Bank sets Mambu → SBS webhook → TAMS accountSuspensionCode; CAS reads TAMS for TA / customer UI
+          <strong>CAP</strong>
+          Show bank lock beside (not inside) customer suspension — reason from lockReason
+        </div>
+        <div>
+          <strong>Lift</strong>
+          Bank lock lifted in Mambu; CAP lift only clears customerSuspensionCode
+          <strong>Main risk</strong>
+          CAS must not treat bank code as a CAP-created suspension
+        </div>
+      </div>
+    </details>
+    <details>
+      <summary>G. Rejected mapping (contrast) <span class="risk">Blocks pay-in</span></summary>
+      <div class="alt-body">
+        <div>
+          <strong>Data path</strong>
+          Treat debit lock as full account suspension through SBS → single SUSPENDED-style code
+          <strong>CAP</strong>
+          Would look like Type C in eligibility
+        </div>
+        <div>
+          <strong>Lift</strong>
+          N/A — wrong product fit
+          <strong>Main risk</strong>
+          Blocks pay-in; debit lock needs Type-B-like row only
+        </div>
+      </div>
+    </details>
+
+    <h2>Open questions (CBT / Tobias Egle prep)</h2>
+    <div class="callout">Keep these high-level in the meeting; tickets and field names in the room.</div>
+    <ol class="q">
+      <li>Does Raisin Bank use the Customer Administration Portal (CAP) for internal operations?</li>
+      <li>When you need to stop money moving, what do you use today: debit lock, credit lock, or both?</li>
+      <li>When Raisin Bank locks an account, should Customer Payments show that lock in CAP?</li>
+      <li>Should the bank debit lock follow the same rules as Type B (pay-outs blocked, pay-ins open)?</li>
+      <li>Do we need one shared list of reasons, or can each side keep its own?</li>
+      <li>Who on the bank side sets these locks, and who lifts them?</li>
+      <li>Can the bank set a lock through SBS today, or only in Mambu with SBS as the inbound notifier?</li>
+      <li>If CAP has Type B or C and Mambu has a debit or credit lock on the same account, can lifting one side clear the other?</li>
+      <li>For credit lock: same notification as debit, separate event, or wait for the backlog API epic?</li>
+      <li>Does garnishment automation stay on Mambu locks outside CAP suspension types?</li>
+    </ol>
+
+    <p class="ref">
+      <a href="https://raisin-jira.atlassian.net/wiki/spaces/SQUADX/pages/5849088231" target="_blank" rel="noopener">CPT discovery</a> ·
+      Meeting focus: bank stays open on CAP suspension; design bank-initiated locks and CAP visibility separately.
+    </p>
+  </div>
+
+  <script>
+    var tabs = document.querySelectorAll(".tab");
+    var panels = document.querySelectorAll(".panel");
+    for (var i = 0; i < tabs.length; i++) {
+      tabs[i].addEventListener("click", function () {
+        var id = this.getAttribute("data-panel");
+        for (var j = 0; j < tabs.length; j++) {
+          tabs[j].classList.toggle("on", tabs[j] === this);
+        }
+        for (var k = 0; k < panels.length; k++) {
+          panels[k].classList.toggle("on", panels[k].id === id);
+        }
+      });
+    }
+  </script>
+</body>
+</html>
